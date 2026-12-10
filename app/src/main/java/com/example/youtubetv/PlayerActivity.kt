@@ -5,7 +5,6 @@ import android.view.KeyEvent
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
 import com.google.android.exoplayer2.ExoPlayer
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackParameters
@@ -16,9 +15,14 @@ import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSource
 import com.google.android.exoplayer2.upstream.DefaultHttpDataSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 class PlayerActivity : AppCompatActivity() {
+    private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val api by lazy { InnerTubeClient() }
     private lateinit var playerView: PlayerView
     private lateinit var video: VideoItem
@@ -43,7 +47,7 @@ class PlayerActivity : AppCompatActivity() {
             return
         }
 
-        lifecycleScope.launch {
+        activityScope.launch {
             try {
                 playbackInfo = api.playback(video.videoId)
                 if (activityStarted) startPlayer()
@@ -66,6 +70,11 @@ class PlayerActivity : AppCompatActivity() {
         player?.release()
         player = null
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        activityScope.cancel()
+        super.onDestroy()
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

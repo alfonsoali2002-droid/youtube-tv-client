@@ -12,12 +12,16 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+    private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val api by lazy { InnerTubeClient() }
     private val store by lazy { VideoStore(this) }
     private lateinit var queryInput: EditText
@@ -65,6 +69,11 @@ class MainActivity : AppCompatActivity() {
         if (::adapter.isInitialized && queryInput.text.isNullOrBlank()) showHome()
     }
 
+    override fun onDestroy() {
+        activityScope.cancel()
+        super.onDestroy()
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_SEARCH) {
             queryInput.requestFocus()
@@ -87,7 +96,7 @@ class MainActivity : AppCompatActivity() {
         favoritesOnly = false
         title.text = "Searching: $query"
         empty.visibility = View.GONE
-        lifecycleScope.launch {
+        activityScope.launch {
             try {
                 val results = api.search(query)
                 adapter.submit(results)
