@@ -1,5 +1,5 @@
 <resources>
-    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="colorPrimary">#101010</item>
         <item name="colorPrimaryDark">#080808</item>
         <item name="colorAccent">#FF3030</item>

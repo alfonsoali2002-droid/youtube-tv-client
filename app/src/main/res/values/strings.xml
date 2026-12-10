@@ -3,4 +3,8 @@
     <string name="search_hint">Search YouTube</string>
     <string name="home_title">History and favorites</string>
     <string name="empty_home">Search for a video, or watch history and favorites will appear here.</string>
+    <string name="youtube_load_error">YouTube TV could not load. Check the network and update Android System WebView. Some Android 5 devices may be too old for YouTube’s current TV website.</string>
+    <string name="secure_connection_error">A secure connection to YouTube could not be established. Check the device date and time, then update Android System WebView.</string>
+    <string name="retry">Retry</string>
+    <string name="use_youtube_search">Use YouTube’s on-screen search controls.</string>
 </resources>
